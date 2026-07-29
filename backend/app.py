@@ -1,11 +1,16 @@
 from flask import Flask
+from routes.analysis_routes import analysis_bp
 
 app = Flask(__name__)
+
+app.register_blueprint(analysis_bp)
 
 
 @app.route("/")
 def home():
-    return {"message": "IncidentIQ Backend is running"}
+    return {
+        "message": "IncidentIQ Backend is running"
+    }
 
 
 if __name__ == "__main__":
