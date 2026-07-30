@@ -63,18 +63,26 @@ class GeminiService:
 
     def _clean_json_response(self, text: str) -> str:
         """
-        Remove Markdown code fences from Gemini responses.
+        Remove Markdown code fences and any extra text
+        before or after the JSON object.
         """
 
         text = text.strip()
 
         if text.startswith("```json"):
             text = text[7:]
-
         elif text.startswith("```"):
             text = text[3:]
 
         if text.endswith("```"):
             text = text[:-3]
 
-        return text.strip()
+        text = text.strip()
+
+        start = text.find("{")
+        end = text.rfind("}")
+
+        if start == -1 or end == -1:
+            raise ValueError("No JSON object found in Gemini response.")
+
+        return text[start:end + 1]
