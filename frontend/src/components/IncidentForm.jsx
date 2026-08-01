@@ -1,0 +1,126 @@
+import { useState } from "react";
+import api from "../services/api";
+import AnalysisResult from "./AnalysisResult";
+
+function IncidentForm() {
+    const [incidentDescription, setIncidentDescription] = useState("");
+    const [logs, setLogs] = useState("");
+    const [errorMessages, setErrorMessages] = useState("");
+    const [deploymentNotes, setDeploymentNotes] = useState("");
+
+    const [selectedFile, setSelectedFile] = useState(null);
+
+    const [analysisResult, setAnalysisResult] = useState(null);
+
+    const isTextInputUsed =
+    incidentDescription ||
+    logs ||
+    errorMessages ||
+    deploymentNotes;
+
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+        let response;
+
+        if (selectedFile) {
+            const formData = new FormData();
+            formData.append("incident_file", selectedFile);
+
+            response = await api.post("/analyze-file", formData);
+        } else {
+            response = await api.post("/analyze", {
+                incident_description: incidentDescription,
+                logs: logs,
+                error_messages: errorMessages,
+                deployment_notes: deploymentNotes,
+            });
+        }
+
+        setAnalysisResult(response.data);
+
+    } catch (error) {
+        console.error(error);
+
+        setAnalysisResult({
+            error: "Failed to analyze incident."
+        });
+    }
+};
+
+
+    return (
+        <form className="incident-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+                <label htmlFor="incident-description">Incident Description</label>
+                <textarea
+                    id="incident-description"
+                    rows="5"
+                    value={incidentDescription}
+                    onChange={(e) => setIncidentDescription(e.target.value)}
+                    disabled={selectedFile !== null}
+                    placeholder="Describe what happened and how the incident was discovered...">
+                </textarea>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="logs">Logs</label>
+                <textarea
+                    id="logs"
+                    rows="5"
+                    value={logs}
+                    onChange={(e) => setLogs(e.target.value)}
+                    disabled={selectedFile !== null}
+                    placeholder="Write the logs content...">
+                </textarea>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="error-messages">Error Messages</label>
+                <textarea
+                    id="error-messages"
+                    rows="5"
+                    value={errorMessages}
+                    onChange={(e) => setErrorMessages(e.target.value)}
+                    disabled={selectedFile !== null}
+                    placeholder="Write the error messages content...">
+                </textarea>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="deployment-notes">Deployment Notes</label>
+                <textarea
+                    id="deployment-notes"
+                    rows="5"
+                    value={deploymentNotes}
+                    onChange={(e) => setDeploymentNotes(e.target.value)}
+                    disabled={selectedFile !== null}
+                    placeholder="Write the deployment-notes content...">
+                </textarea>
+            </div>
+
+            <div className="file-upload-section">
+                <label htmlFor="incident-file">Upload File</label>
+                <input
+                    id="incident-file"
+                    type="file"
+                    accept=".txt,.log,.md"
+                    onChange={(e) => setSelectedFile(e.target.files[0])}
+                    disabled={Boolean(isTextInputUsed)}
+                />
+                <small>Supported formats: TXT, LOG and Markdown.</small>
+            </div>
+
+            <button className="analyze-button" type="submit">
+                Analyze Incident
+            </button>
+
+            {analysisResult && (
+                <AnalysisResult result={analysisResult} />
+            )}
+        </form>
+    );
+}
+
+export default IncidentForm;

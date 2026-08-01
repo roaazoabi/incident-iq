@@ -59,11 +59,11 @@ Return a complete incident analysis with the following sections:
    - Suggest recovery actions.
    - Suggest prevention measures.
 
-9. Lessons Learned
-   - Suggest lessons that could improve future incident handling.
-   - Base them on the available information and clearly mark assumptions.
+
 
 Rules:
+-For any evidence item whose type is "Missing Information", always set the "reliability" field to "Unknown",
+since the information is not available and its reliability cannot be assessed.
 - Never invent facts, timestamps, logs, technologies, or system details.
 - Do not assume a specific platform, framework, or vendor unless the user provides it.
 - Clearly distinguish between facts, assumptions, and hypotheses.
@@ -107,7 +107,7 @@ Rules:
       "contradicts": [
         ""
       ],
-      "reliability": "High | Medium | Low"
+      "reliability": "High | Medium | Low | Unknown"
     }
   ],
 
@@ -137,8 +137,6 @@ Rules:
     ""
   ],
 
-  "lessons_learned": [
-    ""
-  ]
+  
 }
 """
