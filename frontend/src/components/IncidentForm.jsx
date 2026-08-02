@@ -1,6 +1,8 @@
 import { useState } from "react";
 import api from "../services/api";
 import AnalysisResult from "./AnalysisResult";
+import { useRef} from "react";
+import { FaTrash, FaFileAlt } from "react-icons/fa";
 
 function IncidentForm() {
     const [incidentDescription, setIncidentDescription] = useState("");
@@ -13,12 +15,37 @@ function IncidentForm() {
     const [analysisResult, setAnalysisResult] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const fileInputRef = useRef(null);
 
     const isTextInputUsed =
     incidentDescription ||
     logs ||
     errorMessages ||
     deploymentNotes;
+
+    const handleFileChange = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) {
+        setSelectedFile(null);
+        return;
+    }
+
+    const allowedExtensions = [".txt", ".log", ".md"];
+    const extension = "." + file.name.split(".").pop().toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+        setError("Only .txt, .log and .md files are allowed.");
+
+        e.target.value = "";
+        setSelectedFile(null);
+
+        return;
+    }
+
+    setError("");
+    setSelectedFile(file);
+};
 
     const handleSubmit = async (e) => {
     e.preventDefault();
@@ -111,13 +138,38 @@ function IncidentForm() {
             <div className="file-upload-section">
                 <label htmlFor="incident-file">Upload File</label>
                 <input
+                    ref={fileInputRef}
                     id="incident-file"
                     type="file"
                     accept=".txt,.log,.md"
-                    onChange={(e) => setSelectedFile(e.target.files[0])}
+                    onChange={handleFileChange}
                     disabled={Boolean(isTextInputUsed)}
                 />
                 <small>Supported formats: TXT, LOG and Markdown.</small>
+                {selectedFile && (
+                    <div className="selected-file">
+
+                        <div className="file-info">
+                            <FaFileAlt />
+                            <span>{selectedFile.name}</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="delete-file-button"
+                            onClick={() => {
+                                setSelectedFile(null);
+
+                                if (fileInputRef.current) {
+                                    fileInputRef.current.value = "";
+                                }
+                            }}
+                        >
+                            <FaTrash />
+                        </button>
+
+                    </div>
+                )}
             </div>
 
             {loading && (

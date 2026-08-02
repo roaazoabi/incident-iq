@@ -6,6 +6,117 @@ function AnalysisResult({ result }) {
         return null;
     }
 
+    const exportMarkdown = () => {
+
+        let markdown = "# Incident Report\n\n";
+
+        markdown += "## Incident Summary\n\n";
+
+        markdown += `${result.incident_summary}\n\n`;
+
+        markdown += "## Timeline\n\n";
+
+        result.timeline.forEach(item => {
+            markdown += `- ${item}\n`;
+        });
+
+        markdown += `\n## Root Cause Hypotheses\n\n`;
+
+        result.root_cause_hypotheses.forEach(h => {
+
+            markdown += `### ${h.id} - ${h.title}\n\n`;
+
+            markdown += `**Description:** ${h.description}\n\n`;
+
+            markdown += `**Confidence:** ${h.confidence}\n\n`;
+
+            markdown += `**Supporting Evidence**\n`;
+
+            h.supporting_evidence.forEach(e => {
+                markdown += `- ${e}\n`;
+            });
+
+            markdown += `\n**Contradicting Evidence**\n`;
+
+            h.contradicting_evidence.forEach(e => {
+                markdown += `- ${e}\n`;
+            });
+
+            markdown += `\n**Recommended Test:** ${h.recommended_test}\n\n`;
+        });
+
+        markdown += `\n## Evidence Table\n\n`;
+
+        result.evidence_table.forEach((e) => {
+
+            markdown += `### ${e.evidence}\n`;
+
+            markdown += `- Type: ${e.type}\n`;
+
+            markdown += `- Reliability: ${e.reliability}\n`;
+
+            markdown += `- Supports: ${e.supports.join(", ")}\n`;
+
+            markdown += `- Contradicts: ${e.contradicts.join(", ")}\n\n`;
+
+        });
+
+        markdown += `## Confidence Ranking\n\n`;
+
+        result.confidence_ranking.forEach((item) => {
+
+            markdown += `- ${item.hypothesis} (${item.confidence})\n`;
+
+            markdown += `  - ${item.reason}\n`;
+
+        });
+
+        markdown += `\n## Bias and Fallacy Detector\n\n`;
+
+        result.bias_and_fallacy_detector.forEach((item) => {
+
+            markdown += `### ${item.name}\n`;
+
+            markdown += `- Type: ${item.type}\n`;
+
+            markdown += `- Description: ${item.description}\n`;
+
+            markdown += `- Impact: ${item.impact}\n`;
+
+            markdown += `- Mitigation: ${item.mitigation}\n\n`;
+
+        });
+
+        markdown += `## Risks\n\n`;
+
+        result.risks.forEach(r => {
+            markdown += `- ${r}\n`;
+        });
+
+        markdown += `\n## Recommended Actions\n\n`;
+
+        result.recommended_actions.forEach(a => {
+            markdown += `- ${a}\n`;
+        });
+
+        const blob = new Blob(
+            [markdown],
+            { type: "text/markdown" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "incident_report.md";
+
+        link.click();
+
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <div className="analysis-container">
 
@@ -142,6 +253,15 @@ function AnalysisResult({ result }) {
                     ))}
                 </ul>
             </SectionCard>
+
+            {result && (
+                <button
+                    className="export-button"
+                    onClick={exportMarkdown}
+                >
+                    Export Markdown
+                </button>
+            )}
 
 
         </div>

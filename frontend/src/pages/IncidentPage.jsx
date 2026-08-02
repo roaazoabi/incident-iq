@@ -1,18 +1,3 @@
-// import IncidentForm from "../components/IncidentForm";
-//
-// function IncidentPage() {
-//     return (
-//         <div className="container">
-//             <h1>IncidentIQ</h1>
-//
-//             <p className="subtitle">AI-Powered Incident Analysis</p>
-//
-//             <IncidentForm />
-//         </div>
-//     );
-// }
-//
-// export default IncidentPage;
 import IncidentForm from "../components/IncidentForm";
 import "../styles/incident.css";
 

@@ -117,3 +117,26 @@
     color: #b71c1c;
     font-weight: 500;
 }
+.export-button {
+
+    margin-top: 25px;
+
+    background: #2e7d32;
+
+    color: white;
+
+    padding: 12px 24px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+}
+
+.export-button:hover{
+
+    background:#256428;
+
+}

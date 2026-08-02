@@ -154,3 +154,48 @@
         width: 100%;
     }
 }
+.selected-file {
+    margin-top: 14px;
+    padding: 12px 16px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: #f8f9fa;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #3c4043;
+    font-weight: 500;
+}
+
+.delete-file-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: #d32f2f;
+
+    cursor: pointer;
+
+    transition: background .2s;
+}
+
+.delete-file-button:hover {
+    background: #fdecea;
+}
