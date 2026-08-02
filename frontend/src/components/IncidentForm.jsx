@@ -11,6 +11,8 @@ function IncidentForm() {
     const [selectedFile, setSelectedFile] = useState(null);
 
     const [analysisResult, setAnalysisResult] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
     const isTextInputUsed =
     incidentDescription ||
@@ -22,6 +24,8 @@ function IncidentForm() {
     e.preventDefault();
 
     try {
+        setLoading(true);
+        setError("");
         let response;
 
         if (selectedFile) {
@@ -43,9 +47,13 @@ function IncidentForm() {
     } catch (error) {
         console.error(error);
 
-        setAnalysisResult({
-            error: "Failed to analyze incident."
-        });
+        setError(
+            error.response?.data?.error ||
+            "Something went wrong."
+        );
+    }
+    finally {
+    setLoading(false);
     }
 };
 
@@ -112,9 +120,18 @@ function IncidentForm() {
                 <small>Supported formats: TXT, LOG and Markdown.</small>
             </div>
 
-            <button className="analyze-button" type="submit">
-                Analyze Incident
+            {loading && (
+                <div className="spinner"></div>
+            )}
+            <button className="analyze-button" type="submit" disabled={loading}>
+                {loading ? "Analyzing..." : "Analyze Incident"}
             </button>
+
+            {error && (
+                <div className="error-alert">
+                    {error}
+                </div>
+            )}
 
             {analysisResult && (
                 <AnalysisResult result={analysisResult} />

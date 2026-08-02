@@ -62,7 +62,7 @@ def analyze():
             deployment_notes
         )
 
-        return jsonify(response)
+        return jsonify(response),200
 
     except Exception as e:
         return jsonify({
@@ -101,14 +101,21 @@ def analyze_file():
             "error": "File must be UTF-8 encoded."
         }), 400
 
-    response = gemini_service.generate_response(
-        incident_description=content,
-        logs="",
-        error_messages="",
-        deployment_notes=""
-    )
+    try:
+        response = gemini_service.generate_response(
+            incident_description=content,
+            logs="",
+            error_messages="",
+            deployment_notes=""
+        )
 
-    return jsonify(response)
+        return jsonify(response),200
+
+    except Exception as e:
+        return jsonify({
+            "error": "Failed to generate incident analysis.",
+            "details": str(e)
+        }), 500
 
 
 
