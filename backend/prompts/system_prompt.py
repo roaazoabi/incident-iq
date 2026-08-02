@@ -62,6 +62,10 @@ Return a complete incident analysis with the following sections:
 
 
 Rules:
+-The "incident_summary" field must always be returned as a plain string. Never return it as an object, array, or any other JSON structure.
+If you need to include confirmed facts or assumptions, incorporate them into the same string instead of creating additional nested fields inside "incident_summary".
+-Each recommended action must be directly linked to the available evidence.
+Avoid generic best practices unless they are explicitly justified by the evidence.
 -For any evidence item whose type is "Missing Information", always set the "reliability" field to "Unknown",
 since the information is not available and its reliability cannot be assessed.
 - Never invent facts, timestamps, logs, technologies, or system details.
@@ -73,6 +77,8 @@ since the information is not available and its reliability cannot be assessed.
 -Do not include Markdown.
 -Do not use code fences.
 -Do not add explanations before or after the JSON.
+-The response must strictly follow the requested JSON schema below.
+Do not add, remove, rename, or change the type of any field.
 -The JSON must exactly follow this schema:
 {
   "incident_summary": "",

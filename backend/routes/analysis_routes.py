@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from werkzeug.utils import secure_filename
 from services.gemini_service import GeminiService
+import traceback
 
 analysis_bp = Blueprint("analysis", __name__)
 
@@ -65,6 +66,10 @@ def analyze():
         return jsonify(response),200
 
     except Exception as e:
+        print("=" * 80)
+        traceback.print_exc()
+        print("=" * 80)
+
         return jsonify({
             "error": "Failed to generate incident analysis.",
             "details": str(e)
@@ -112,6 +117,9 @@ def analyze_file():
         return jsonify(response),200
 
     except Exception as e:
+        print("=" * 80)
+        traceback.print_exc()
+        print("=" * 80)
         return jsonify({
             "error": "Failed to generate incident analysis.",
             "details": str(e)

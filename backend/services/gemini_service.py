@@ -53,7 +53,50 @@ class GeminiService:
         cleaned_response = self._clean_json_response(response.text)
 
         try:
-            return json.loads(cleaned_response)
+            result = json.loads(cleaned_response)
+            required_fields = {
+                "incident_summary": "",
+                "timeline": [],
+                "root_cause_hypotheses": [],
+                "evidence_table": [],
+                "confidence_ranking": [],
+                "bias_and_fallacy_detector": [],
+                "risks": [],
+                "recommended_actions": []
+            }
+
+            for field, default_value in required_fields.items():
+                if field not in result:
+                    result[field] = default_value
+
+
+            incident_summary = result.get("incident_summary")
+
+            if isinstance(incident_summary, dict):
+
+                summary = incident_summary.get("summary", "")
+
+                confirmed_facts = incident_summary.get("confirmed_facts", [])
+
+                assumptions = incident_summary.get("assumptions", [])
+
+                summary_text = summary.strip()
+
+                if confirmed_facts:
+                    summary_text += "\n\nConfirmed Facts:\n"
+                    summary_text += "\n".join(f"- {fact}" for fact in confirmed_facts)
+
+                if assumptions:
+                    summary_text += "\n\nAssumptions:\n"
+                    summary_text += "\n".join(f"- {assumption}" for assumption in assumptions)
+
+                summary_text = summary_text.strip()
+                result["incident_summary"] = summary_text
+
+            elif not isinstance(incident_summary, str):
+                result["incident_summary"] = str(incident_summary)
+
+            return result
 
         except json.JSONDecodeError:
             raise ValueError(
